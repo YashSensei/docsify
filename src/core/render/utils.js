@@ -53,6 +53,9 @@ export function getAndRemoveConfig(str = '') {
 /**
  * Reads and removes the custom ID (`:id=value`) from heading text. Headings have
  * no other config, so any other word that starts with a colon is kept as text.
+ * The ID can contain letters and digits of any script, `_`, `.`, `%` and `-`.
+ * It stops at other characters, so a docsify-ignore marker or Markdown syntax
+ * right after it is left alone.
  *
  * @param {string}   str   The heading text to parse.
  *
@@ -63,7 +66,7 @@ export function getAndRemoveHeadingId(str = '') {
   let id;
 
   str = str
-    .replace(/(?:^|\s):id=([\w%-]+)/, (m, value) => {
+    .replace(/(?:^|\s):id=([\p{L}\p{M}\p{N}_.%-]+)/u, (m, value) => {
       id = value;
       return '';
     })
