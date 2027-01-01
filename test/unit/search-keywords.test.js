@@ -52,3 +52,18 @@ test('heading words that start with a colon are indexed', () => {
     ['/custom', 'Focus'],
   ]);
 });
+
+test('custom heading ids with dots or non-ASCII letters are indexed', () => {
+  window.marked = marked;
+  window.Docsify = { slugify };
+  const router = { toURL: (path, { id }) => path + id };
+  const markdown =
+    '# Release notes :id=v1.0\n\n# 安装指南 :id=安装\n\n# Größe :id=größe{docsify-ignore}';
+  const index = genIndex('/', markdown, router, 2, 'test');
+
+  expect(Object.values(index).map(({ slug, title }) => [slug, title])).toEqual([
+    ['/v10', 'Release notes'],
+    ['/安装', '安装指南'],
+    ['/größe', 'Größe'],
+  ]);
+});
