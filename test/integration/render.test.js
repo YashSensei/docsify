@@ -324,6 +324,20 @@ Text</p></div>"
       expect(heading.textContent).toBe(text);
       expect(heading.id).toBe(id);
     });
+
+    test.each([
+      ['Release notes :id=v1.0', 'Release notes', 'v10'],
+      ['Größe :id=größe', 'Größe', 'größe'],
+      ['安装指南 :id=安装', '安装指南', '安装'],
+      ['**Install :id=安装**', 'Install', '安装'],
+      ['Install :id=安装{docsify-ignore}', 'Install', '安装'],
+    ])('reads the whole custom id: %s', (markdown, text, id) => {
+      document.body.innerHTML = window.marked(`## ${markdown}`);
+      const heading = document.querySelector('h2');
+
+      expect(heading.textContent).toBe(text);
+      expect(heading.id).toBe(id);
+    });
   });
 
   // Links
