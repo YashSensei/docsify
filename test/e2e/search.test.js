@@ -620,6 +620,70 @@ test.describe('Search Plugin Tests', () => {
     expect(pageErrors).toEqual([]);
   });
 
+  for (const [name, clearSearch] of [
+    ['Enter', page => page.keyboard.press('Enter')],
+    ['Space', page => page.keyboard.press('Space')],
+    ['a mouse click', page => page.click('.clear-button')],
+  ]) {
+    test(`returns focus to the input after clearing with ${name}`, async ({
+      page,
+    }) => {
+      await docsifyInit({
+        markdown: {
+          homepage: '# Hello World\n\nThis is the homepage.',
+          sidebar: '- [Test Page](test)',
+        },
+        routes: {
+          '/test.md': '# Test Page\n\nThis is a custom route.',
+        },
+        scriptURLs: ['/dist/plugins/search.js'],
+      });
+
+      const searchFieldElm = page.locator('input[type=search]');
+      const clearButtonElm = page.locator('.clear-button');
+      const resultsHeadingElm = page.locator('.results-panel .title');
+
+      await page.keyboard.press('/');
+      await page.keyboard.type('hello');
+      await expect(resultsHeadingElm).toHaveText('Hello World');
+      await page.keyboard.press('Tab');
+      await expect(clearButtonElm).toBeFocused();
+
+      await clearSearch(page);
+      await expect(searchFieldElm).toHaveValue('');
+      await expect(resultsHeadingElm).toHaveCount(0);
+      await expect(clearButtonElm).toBeHidden();
+      await expect(searchFieldElm).toBeFocused();
+
+      await page.keyboard.type('test');
+      await expect(resultsHeadingElm).toHaveText('Test Page');
+    });
+  }
+
+  test('can clear the search again without moving the mouse', async ({
+    page,
+  }) => {
+    await docsifyInit({
+      markdown: { homepage: '# Hello World\n\nThis is the homepage.' },
+      scriptURLs: ['/dist/plugins/search.js'],
+    });
+
+    const searchFieldElm = page.locator('input[type=search]');
+    const resultsHeadingElm = page.locator('.results-panel .title');
+
+    await searchFieldElm.fill('hello');
+    await expect(resultsHeadingElm).toHaveText('Hello World');
+    await page.click('.clear-button');
+
+    // The shortcut hints show up under the pointer while the input is empty
+    await expect(page.locator('.search .kbd-group')).toBeVisible();
+    await page.keyboard.type('homepage');
+    await expect(resultsHeadingElm).toHaveText('Hello World');
+    await expect(page.locator('.search .kbd-group')).toBeHidden();
+    await page.click('.clear-button');
+    await expect(searchFieldElm).toHaveValue('');
+  });
+
   test('handles default focusSearch binding', async ({ page }) => {
     const docsifyInitConfig = {
       scriptURLs: ['/dist/plugins/search.js'],
