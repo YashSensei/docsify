@@ -56,7 +56,7 @@
 /* Note: invalid = empty, valid = not empty */
 .search input:valid ~ .clear-button,
 .search input:invalid:where(:focus, :hover) ~ .kbd-group,
-.search .kbd-group:hover {
+.search input:invalid ~ .kbd-group:hover {
   visibility: visible;
   opacity: 1;
 }
