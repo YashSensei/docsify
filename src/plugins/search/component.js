@@ -224,6 +224,8 @@ function bindEvents() {
   Docsify.dom.on($clear, 'click', e => {
     $input.value = '';
     doSearch();
+    // The button hides once the input is empty, which would drop keyboard focus
+    $input.focus();
   });
 }
 
